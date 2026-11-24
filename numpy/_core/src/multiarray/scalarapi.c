@@ -18,6 +18,7 @@
 #include "descriptor.h"
 #include "dtypemeta.h"
 #include "scalartypes.h"
+#include "stringdtype/dtype.h"
 
 #include "common.h"
 #include "module_state.h"
@@ -87,6 +88,11 @@ scalar_value(PyObject *scalar, PyArray_Descr *descr)
         case NPY_VOID:
             /* Note: no & needed here, so can't use CASE */
             return PyArrayScalar_VAL(scalar, Void);
+        case NPY_VSTRING:
+            PyErr_SetString(PyExc_TypeError,
+                    "vstr scalars do not expose packed StringDType "
+                    "storage; convert to a zero-dimensional array instead");
+            return NULL;
     }
 
     /*
@@ -139,6 +145,10 @@ PyArray_ScalarAsCtype(PyObject *scalar, void *ctypeptr)
     void *newptr;
     typecode = PyArray_DescrFromScalar(scalar);
     newptr = scalar_value(scalar, typecode);
+    if (newptr == NULL) {
+        Py_DECREF(typecode);
+        return;
+    }
 
     if (PyTypeNum_ISEXTENDED(typecode->type_num)) {
         void **ct = (void **)ctypeptr;
@@ -149,6 +159,20 @@ PyArray_ScalarAsCtype(PyObject *scalar, void *ctypeptr)
     }
     Py_DECREF(typecode);
     return;
+}
+
+/* Pack the value into a temporary array so its arena outlives the cast. */
+static int
+cast_vstr_scalar(PyObject *scalar, PyArray_Descr *outdescr, void *ctypeptr)
+{
+    PyArrayObject *array = (PyArrayObject *)PyArray_FromScalar(scalar, NULL);
+    if (array == NULL) {
+        return -1;
+    }
+    int res = npy_cast_raw_scalar_item(
+            PyArray_DESCR(array), PyArray_DATA(array), outdescr, ctypeptr);
+    Py_DECREF(array);
+    return res;
 }
 
 /*NUMPY_API
@@ -167,6 +191,11 @@ PyArray_CastScalarToCtype(PyObject *scalar, void *ctypeptr,
     descr = PyArray_DescrFromScalar(scalar);
     if (descr == NULL) {
         return -1;
+    }
+    if (descr->type_num == NPY_VSTRING) {
+        int res = cast_vstr_scalar(scalar, outcode, ctypeptr);
+        Py_DECREF(descr);
+        return res;
     }
     void *src = scalar_value(scalar, descr);
     if (src == NULL) {
@@ -189,6 +218,18 @@ PyArray_CastScalarDirect(PyObject *scalar, PyArray_Descr *indescr,
     PyArray_Descr *out_dt = PyArray_DescrFromType(outtype);
     if (out_dt == NULL) {
         return -1;
+    }
+    if (out_dt->type_num == NPY_VSTRING) {
+        Py_DECREF(out_dt);
+        PyErr_SetString(PyExc_TypeError,
+                "casting to StringDType storage requires an owning "
+                "descriptor; use PyArray_CastScalarToCtype instead");
+        return -1;
+    }
+    if (indescr->type_num == NPY_VSTRING) {
+        int res = cast_vstr_scalar(scalar, out_dt, ctypeptr);
+        Py_DECREF(out_dt);
+        return res;
     }
     void *src = scalar_value(scalar, indescr);
     if (src == NULL) {
@@ -262,6 +303,11 @@ PyArray_FromScalar(PyObject *scalar, PyArray_Descr *outcode)
         return (PyObject *)r;
     }
     if (PyArray_EquivTypes(outcode, typecode)) {
+        if (typecode->type_num == NPY_VSTRING) {
+            /* the array's own descriptor owns the arena holding the value */
+            Py_DECREF(outcode);
+            return (PyObject *)r;
+        }
         if (!PyTypeNum_ISEXTENDED(typecode->type_num)
                 || (outcode->elsize == typecode->elsize)) {
             /*
@@ -475,6 +521,9 @@ PyArray_Scalar(void *data, PyArray_Descr *descr, PyObject *base)
     type_num = descr->type_num;
     if (type_num == NPY_BOOL) {
         PyArrayScalar_RETURN_BOOL_FROM_LONG(*(npy_bool*)data);
+    }
+    else if (type_num == NPY_VSTRING) {
+        return stringdtype_getitem_scalar((PyArray_StringDTypeObject *)descr, (char **)data);
     }
     else if (PyDataType_FLAGCHK(descr, NPY_USE_GETITEM)) {
         return PyDataType_GetArrFuncs(descr)->getitem(data, base);

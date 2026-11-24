@@ -1,5 +1,3 @@
-# Aliases for builtins shadowed by classes to avoid annotations resolving to class members by ty
-from builtins import str as py_str, type as py_type
 from typing import (
     Any,
     Generic,
@@ -641,9 +639,7 @@ class StringDType(  # type: ignore[misc]
     _TypeCodes[L["T"], L["T"], L[2056]],
     _NativeOrder,
     _NBit[L[8], L[16]],
-    # TODO(jorenham): change once we have a string scalar type:
-    # https://github.com/numpy/numpy/issues/28165
-    np.dtype[str],  # type: ignore[type-var]  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeArguments]
+    np.dtype[np.vstr],  # pyrefly: ignore[invalid-inheritance]
     Generic[_NaObjectT_co],
 ):
     @property
@@ -681,8 +677,6 @@ class StringDType(  # type: ignore[misc]
     def name(self) -> L["StringDType64", "StringDType128"]: ...
     @property
     def subdtype(self) -> None: ...
-    @property
-    def type(self) -> py_type[py_str]: ...
     @property
     def str(self) -> L["|T8", "|T16"]: ...
 

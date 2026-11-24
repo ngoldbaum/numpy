@@ -55,6 +55,20 @@ Setting ``NPY_DISABLE_CPU_FEATURES`` will exclude simd features at runtime.
 See :ref:`runtime-simd-dispatch`.
 
 
+``StringDType`` array elements
+------------------------------
+
+Elements of a `numpy.dtypes.StringDType` array are `numpy.vstr` instances.
+Setting the ``NPY_STRINGDTYPE_SCALAR`` environment variable to ``"str"``
+makes indexing, iteration and reductions return `str` objects instead, as
+they did before NumPy 2.7. ``StringDType().type`` is `numpy.vstr` in both
+cases. See :ref:`stringdtype-array-elements`.
+
+.. versionadded:: 2.7
+    This variable is only checked on the first import. It will be removed in
+    a future release.
+
+
 Debugging-related options
 =========================
 

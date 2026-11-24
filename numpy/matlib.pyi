@@ -498,6 +498,7 @@ from numpy import (  # type: ignore[deprecated] # noqa: F401
     void,
     vsplit,
     vstack,
+    vstr,
     where,
     zeros_like,
 )

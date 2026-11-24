@@ -183,7 +183,7 @@ assert_type(np.unstack(AR_i8_4d), tuple[npt.Array3D[np.int64], ...])
 assert_type(np.unstack(AR_i8_5d), tuple[npt.NDArray[np.int64], ...])
 assert_type(np.unstack(AR_i8_nd), tuple[Any, ...])
 assert_type(np.unstack(AR_O_int_1d), tuple[int, ...])
-assert_type(np.unstack(AR_T_1d), tuple[str, ...])
+assert_type(np.unstack(AR_T_1d), tuple[np.vstr, ...])
 
 assert_type(np.apply_along_axis(_func_f64_nd, 0, AR_i8_2d), npt.NDArray[np.float64])
 assert_type(np.apply_along_axis(_func_f64, 0, AR_i8), npt.NDArray[np.float64])

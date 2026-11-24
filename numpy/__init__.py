@@ -439,6 +439,7 @@ else:
         vecmat,
         void,
         vstack,
+        vstr,
         where,
         zeros,
         zeros_like,

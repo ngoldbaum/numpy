@@ -50,6 +50,9 @@ load_new_string(npy_packed_static_string *out, npy_static_string *out_ss,
 NPY_NO_EXPORT PyArray_Descr *
 stringdtype_finalize_descr(PyArray_Descr *dtype);
 
+NPY_NO_EXPORT PyObject *
+stringdtype_getitem_scalar(PyArray_StringDTypeObject *descr, char **dataptr);
+
 NPY_NO_EXPORT int
 stringdtype_compatible_na(PyObject *na1, PyObject *na2, PyObject **out_na);
 

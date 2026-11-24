@@ -1,0 +1,58 @@
+``StringDType`` array elements are `numpy.vstr` instances
+---------------------------------------------------------
+Elements of a `numpy.dtypes.StringDType` array used to be `str` objects and
+are now instances of `numpy.vstr`, a subclass of `str`. Code that uses the
+elements as strings is unaffected. The following cases need changes:
+
+* ``type(arr[0]) is str`` is now ``False``. Use ``isinstance(arr[0], str)``.
+  The same applies to dictionaries keyed on ``type(x)`` and to comparisons of
+  ``type(x).__name__``.
+* Code that requires an object whose type is exactly `str` rejects an element.
+  This includes Cython arguments declared as ``str`` and serializers that
+  only accept built-in types, such as ``yaml.safe_dump`` and ``msgspec``.
+  Pass ``str(arr[0])`` for one element or ``arr.tolist()`` for the whole
+  array. ``arr.tolist()``, ``arr.item()`` and ``arr.astype(object)`` still
+  produce `str` objects.
+* ``StringDType().type`` is now `numpy.vstr` instead of `str`, so
+  ``dtype.type is str`` is ``False`` for a ``StringDType``. To check for
+  ``StringDType`` use ``isinstance(dtype, np.dtypes.StringDType)`` or
+  ``dtype.kind == "T"``, which work in all versions of NumPy that have
+  ``StringDType``. Use ``dtype.kind in "UT"`` to check for any string data
+  type. Dictionaries keyed on ``dtype.type`` and comparisons of
+  ``dtype.type.__name__`` need the same change.
+* ``np.dtype(arr.dtype.type)`` is now ``StringDType()``. It used to be the
+  fixed-width ``U`` data type, because ``arr.dtype.type`` was `str`. As a
+  result ``np.issubdtype(np.dtype("U"), StringDType())`` and
+  ``np.issubdtype(np.dtype("U"), "T")`` are now ``False``, and so is
+  ``np.issubdtype(arr.dtype.type, np.str_)``. Pass ``arr.dtype`` and not
+  ``arr.dtype.type`` to create another array with the same data type.
+* An element passed to a ufunc is a ``StringDType`` operand. It used to be
+  converted to a fixed-width string. ``np.add(arr[0], "a")`` now returns a
+  `numpy.vstr`, and ``np.array(["a"]) + arr[0]`` is a ``StringDType`` array.
+  Use ``str(arr[0])`` to get the old results.
+* The ``repr`` of an element is now ``np.vstr('a')`` instead of ``'a'``. This
+  shows up in the ``repr`` of lists and dictionaries that contain elements.
+  Printing an array is unchanged.
+* A string passed as ``na_object`` is stored as a `numpy.vstr`, so
+  ``StringDType(na_object=s).na_object is s`` is now ``False``. Missing entries
+  are still the same object as ``dtype.na_object``.
+* Iterating over a ``StringDType`` array is about 2.7 times slower, because
+  each element is created as a NumPy scalar. ``arr.tolist()`` is as fast as
+  before.
+
+Creating an array from `numpy.vstr` values without specifying a data type
+still gives a fixed-width ``U`` array, as it does for `str`. A future version
+of NumPy may deprecate this and eventually change it to give a
+``StringDType`` array.
+
+Libraries can support both old and new versions of NumPy by testing
+``isinstance(x, str)`` and calling ``str(x)`` where an exact `str` is needed.
+The same change is needed to accept `numpy.str_`, the elements of fixed-width
+string arrays, which is also a `str` subclass.
+An application that cannot be updated yet can set the
+``NPY_STRINGDTYPE_SCALAR`` environment variable to ``str`` before importing
+NumPy. Array elements are then `str` objects again. ``StringDType().type`` is
+still `numpy.vstr`, so this does not help with checks that use ``dtype.type``.
+The variable is temporary and will be removed in a future release.
+
+See :ref:`stringdtype-array-elements` for examples.

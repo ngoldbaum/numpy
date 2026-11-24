@@ -60,6 +60,7 @@ from numpy import (
     unsignedinteger,
     ushort,
     void,
+    vstr,
 )
 from numpy._typing import DTypeLike
 
@@ -116,6 +117,7 @@ __all__ = [
     "clongdouble",
     "bytes_",
     "str_",
+    "vstr",
     "void",
     "object_",
     "datetime64",
@@ -195,6 +197,7 @@ ScalarType: Final[
         type[timedelta64],
         type[object_],
         type[bytes_],
+        type[vstr],
         type[str_],
         type[uint8],
         type[uint16],

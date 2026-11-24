@@ -137,6 +137,9 @@ assert_type(np.dtype(dt_string), StringDType)
 assert_type(np.dtype("T"), StringDType)
 assert_type(np.dtype("=T"), StringDType)
 assert_type(np.dtype("|T"), StringDType)
+assert_type(np.dtype("vstr"), StringDType)
+assert_type(np.dtype(np.vstr), np.dtype[np.vstr])
+assert_type(dt_string.type, type[np.vstr])
 
 # Methods and attributes
 assert_type(dtype_U.base, np.dtype)

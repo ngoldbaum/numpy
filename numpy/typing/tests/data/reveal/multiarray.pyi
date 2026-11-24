@@ -3,6 +3,7 @@ from typing import Any, Literal, assert_type
 
 import numpy as np
 import numpy.typing as npt
+from numpy._typing import _AnyShape
 
 class SubClass[ScalarT: np.generic](np.ndarray[tuple[Any, ...], np.dtype[ScalarT]]): ...
 
@@ -32,7 +33,9 @@ AR_LIKE_M_2d: list[list[np.datetime64[dt.datetime]]]
 AR_O_nd: npt.NDArray[np.object_[int]]
 AR_O_1d: np.ndarray[tuple[int], np.dtype[np.object_[int]]]
 AR_O_2d: np.ndarray[tuple[int, int], np.dtype[np.object_[int]]]
-AR_T: np.ndarray[tuple[Any, ...], np.dtypes.StringDType]
+# spelling the shape as `tuple[Any, ...]` makes mypy infer `iter(AR_T.flat)` as `Any`:
+# https://github.com/python/mypy/issues/21768
+AR_T: np.ndarray[_AnyShape, np.dtypes.StringDType]
 
 AR_LIKE_b: list[bool]
 AR_LIKE_i: list[int]
@@ -465,5 +468,5 @@ assert_type(np.nested_iters([AR_i8, AR_i8], [[0], [1]], order="C", casting="no")
 
 assert_type(next(iter(AR_u1.flat)), np.uint8)
 assert_type(next(iter(AR_O_nd.flat)), Any)
-assert_type(next(iter(AR_T.flat)), str)
+assert_type(next(iter(AR_T.flat)), np.vstr)
 AR_u1.flat = 1

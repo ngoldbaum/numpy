@@ -28,6 +28,7 @@
 #include "npy_static_data.h"
 #include "module_state.h"
 #include "refcount.h"
+#include "scalartypes.h"
 
 #include "umathmodule.h"
 
@@ -198,8 +199,8 @@ _PyArray_MapPyTypeToDType(
         return -1;
     }
     else if (DType == &PyArray_StringDType) {
-        // PyArray_StringDType's scalar is str which we allow because it doesn't
-        // participate in DType inference, so don't add it to the
+        // PyArray_StringDType's scalar doesn't participate in DType inference
+        // (see discover_dtype_from_pyobject), so don't add it to the
         // pytype to type mapping
         return 0;
     }
@@ -305,7 +306,15 @@ discover_dtype_from_pyobject(
      * interpreting the input as a known scalar type.
      */
     PyArray_Descr *legacy_descr;
-    if (PyArray_IsScalar(obj, Generic)) {
+    if (PyArray_IsScalar(obj, VStr)) {
+        /*
+         * Treat a vstr like a str, so np.array([vstr]) is a 'U' array. A lot
+         * of downstream code can't handle StringDType arrays yet.
+         * Eventually deprecate this?
+         */
+        legacy_descr = PyArray_DescrFromType(NPY_UNICODE);
+    }
+    else if (PyArray_IsScalar(obj, Generic)) {
         legacy_descr = PyArray_DescrFromScalar(obj);
         if (legacy_descr == NULL) {
             return NULL;

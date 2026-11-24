@@ -98,6 +98,43 @@ difference means that code expecting the array buffer to contain
 string data will not function correctly, and will need to be updated
 to support ``StringDType``.
 
+.. _stringdtype-array-elements:
+
+Array elements
+--------------
+
+.. versionchanged:: 2.7
+   Array elements are `numpy.vstr` instances. Earlier versions of NumPy
+   returned `str`.
+
+Indexing or iterating over a ``StringDType`` array returns `numpy.vstr`
+scalars. `numpy.vstr` is a subclass of both `str` and `numpy.generic`:
+
+  >>> arr = np.array(["this is a longer string", "short string"], dtype=StringDType())
+  >>> arr[1]
+  np.vstr('short string')
+  >>> isinstance(arr[1], str)
+  True
+  >>> arr[1].dtype
+  StringDType()
+
+Use ``str(x)`` to convert one element to a `str`, or ``arr.tolist()`` to
+convert a whole array.
+
+Creating an array from other NumPy scalars gives an array with the data type
+of the scalars. `numpy.vstr` is an exception: without a data type, the result
+is a fixed-width string array, the same result as for `str` values. A lot of
+code was written before ``StringDType`` existed and does not expect it, so
+NumPy only creates a ``StringDType`` array when asked for one. A future
+version of NumPy may deprecate this and eventually change it to give a
+``StringDType`` array. Pass the data type to get the same result in all
+versions:
+
+  >>> np.array([arr[1]])
+  array(['short string'], dtype='<U12')
+  >>> np.array([arr[1]], dtype=arr.dtype)
+  array(['short string'], dtype=StringDType())
+
 Missing data support
 --------------------
 

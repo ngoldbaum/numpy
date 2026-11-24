@@ -27,6 +27,12 @@ typedef struct npy_global_state_struct {
      * if there is no memory policy set
      */
     int warn_if_no_mem_policy;
+
+    /*
+     * Set by NPY_STRINGDTYPE_SCALAR=str: StringDType array elements are str,
+     * as they were before numpy.vstr was added
+     */
+    int stringdtype_str_elements;
 } npy_global_state_struct;
 
 NPY_NO_EXPORT int

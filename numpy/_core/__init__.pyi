@@ -221,6 +221,7 @@ from .numerictypes import (
     unsignedinteger,
     ushort,
     void,
+    vstr,
 )
 from .records import recarray, record
 from .shape_base import (
@@ -669,6 +670,7 @@ __all__ = [
     "vecmat",
     "void",
     "vstack",
+    "vstr",
     "where",
     "zeros",
     "zeros_like",

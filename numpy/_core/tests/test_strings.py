@@ -994,9 +994,7 @@ class TestMethods:
         res = np.array(res, dtype=dt)
         result = np.strings.expandtabs(buf, tabsize)
         assert_array_equal(result, res)
-        if dt != "T":
-            # StringDType has `str` scalars with no `dtype` attribute
-            assert result.dtype == res.dtype
+        assert result.dtype == res.dtype
 
     def test_expandtabs_raises_overflow(self, dt):
         with pytest.raises(OverflowError, match="new string is too long"):

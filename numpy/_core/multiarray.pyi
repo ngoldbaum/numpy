@@ -4345,11 +4345,9 @@ class flatiter(Generic[_ArrayT_co]):
     @overload
     def __next__(self: flatiter[NDArray[np.object_]], /) -> Any: ...
     @overload  # we can't use `np.generic` because it includes `np.object_`
-    def __next__[ScalarT: np.bool | np.number | np.flexible | np.datetime64 | np.timedelta64](
+    def __next__[ScalarT: np.bool | np.number | np.flexible | np.vstr | np.datetime64 | np.timedelta64](
         self: flatiter[NDArray[ScalarT]], /
     ) -> ScalarT: ...
-    @overload  # `StringDType` has no scalar type
-    def __next__(self: flatiter[np.ndarray[Any, np.dtypes.StringDType]], /) -> str: ...
 
     # indexing
     @overload  # nd: _[()]

@@ -22,6 +22,7 @@
 #include "multiarraymodule.h"
 #include "module_state.h"
 #include "npy_sort.h"
+#include "scalartypes.h"
 
 /*
  * Internal helper to create new instances
@@ -47,7 +48,19 @@ new_stringdtype_instance(PyObject *na_object, int coerce)
         goto fail;
     }
 
-    Py_XINCREF(na_object);
+    int str_elements = _npy_module_state->global_state.stringdtype_str_elements;
+    if (!str_elements && na_object != NULL && PyUnicode_Check(na_object) &&
+            !PyArray_IsScalar(na_object, VStr)) {
+        // missing entries are returned as the na_object, so make it a vstr
+        // like every other element
+        na_object = PyObject_CallOneArg((PyObject *)&PyVStrArrType_Type, na_object);
+        if (na_object == NULL) {
+            goto fail;
+        }
+    }
+    else {
+        Py_XINCREF(na_object);
+    }
     ((PyArray_StringDTypeObject *)new)->na_object = na_object;
     int has_null = na_object != NULL;
     int has_nan_na = 0;
@@ -435,9 +448,11 @@ stringdtype_setitem(PyArray_StringDTypeObject *descr, PyObject *obj, char **data
 }
 
 static PyObject *
-stringdtype_getitem(PyArray_StringDTypeObject *descr, char **dataptr)
+stringdtype_getitem_impl(PyArray_StringDTypeObject *descr, char **dataptr, int scalar)
 {
     PyObject *val_obj = NULL;
+    PyObject *(*from_buffer)(const char *, Py_ssize_t) =
+            scalar ? new_vstr : PyUnicode_FromStringAndSize;
     npy_packed_static_string *psdata = (npy_packed_static_string *)dataptr;
     npy_static_string sdata = {0, NULL};
     int has_null = descr->na_object != NULL;
@@ -450,18 +465,27 @@ stringdtype_getitem(PyArray_StringDTypeObject *descr, char **dataptr)
         goto fail;
     }
     else if (is_null == 1) {
-        if (has_null) {
+        if (has_null && !scalar && descr->has_string_na) {
+            // item() and tolist() return builtin strings
+            val_obj = PyUnicode_FromObject(descr->na_object);
+            if (val_obj == NULL) {
+                goto fail;
+            }
+        }
+        else if (has_null) {
             PyObject *na_object = descr->na_object;
             Py_INCREF(na_object);
             val_obj = na_object;
         }
         else {
-            // cannot fail
-            val_obj = PyUnicode_FromStringAndSize("", 0);
+            val_obj = from_buffer("", 0);
+            if (val_obj == NULL) {
+                goto fail;
+            }
         }
     }
     else {
-        val_obj = PyUnicode_FromStringAndSize(sdata.buf, sdata.size);
+        val_obj = from_buffer(sdata.buf, sdata.size);
         if (val_obj == NULL) {
             goto fail;
         }
@@ -476,6 +500,19 @@ fail:
     NpyString_release_allocator(allocator);
 
     return NULL;
+}
+
+static PyObject *
+stringdtype_getitem(PyArray_StringDTypeObject *descr, char **dataptr)
+{
+    return stringdtype_getitem_impl(descr, dataptr, 0);
+}
+
+NPY_NO_EXPORT PyObject *
+stringdtype_getitem_scalar(PyArray_StringDTypeObject *descr, char **dataptr)
+{
+    int str_elements = _npy_module_state->global_state.stringdtype_str_elements;
+    return stringdtype_getitem_impl(descr, dataptr, !str_elements);
 }
 
 NPY_NO_EXPORT npy_bool
@@ -950,13 +987,30 @@ stringdtype_dealloc(PyArray_StringDTypeObject *self)
     PyArrayDescr_Type.tp_dealloc((PyObject *)self);
 }
 
+// A string na_object is stored as a vstr. The repr shows it, and pickles store
+// it, as a plain str so that neither changed and older versions can load it.
+static PyObject *
+na_object_as_given(PyArray_StringDTypeObject *self)
+{
+    if (self->has_string_na) {
+        return PyUnicode_FromObject(self->na_object);
+    }
+    return Py_NewRef(self->na_object);
+}
+
 static PyObject *
 stringdtype_repr(PyArray_StringDTypeObject *self)
 {
     PyObject *ret = NULL;
-    // borrow reference
-    PyObject *na_object = self->na_object;
+    PyObject *na_object = NULL;
     int coerce = self->coerce;
+
+    if (self->na_object != NULL) {
+        na_object = na_object_as_given(self);
+        if (na_object == NULL) {
+            return NULL;
+        }
+    }
 
     if (na_object != NULL && coerce == 0) {
         ret = PyUnicode_FromFormat("StringDType(na_object=%R, coerce=False)",
@@ -972,6 +1026,7 @@ stringdtype_repr(PyArray_StringDTypeObject *self)
         ret = PyUnicode_FromString("StringDType()");
     }
 
+    Py_XDECREF(na_object);
     return ret;
 }
 
@@ -990,9 +1045,13 @@ stringdtype__reduce__(PyArray_StringDTypeObject *self, PyObject *NPY_UNUSED(args
     }
 
     if (self->na_object != NULL) {
+        PyObject *na_object = na_object_as_given(self);
+        if (na_object == NULL) {
+            return NULL;
+        }
         return Py_BuildValue(
-                "O(iO)", state->runtime_imports._convert_to_stringdtype_kwargs,
-                self->coerce, self->na_object);
+                "O(iN)", state->runtime_imports._convert_to_stringdtype_kwargs,
+                self->coerce, na_object);
     }
 
     return Py_BuildValue(
@@ -1190,7 +1249,7 @@ init_string_dtype(void)
 
     PyArrayDTypeMeta_Spec PyArray_StringDType_DTypeSpec = {
             .flags = NPY_DT_PARAMETRIC,
-            .typeobj = &PyUnicode_Type,
+            .typeobj = &PyVStrArrType_Type,
             .slots = PyArray_StringDType_Slots,
             .casts = PyArray_StringDType_casts,
     };

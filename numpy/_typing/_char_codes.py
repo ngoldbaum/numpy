@@ -96,9 +96,7 @@ type _TD64Codes_timedelta = Literal[
 ]  # fmt: skip
 type _TD64Codes = Literal[_TD64Codes_any, _TD64Codes_int, _TD64Codes_timedelta]
 
-# NOTE: `StringDType' has no scalar type, and therefore has no name that can
-# be passed to the `dtype` constructor
-type _StringCodes = Literal["T", "|T", "=T", "<T", ">T"]
+type _StringCodes = Literal["vstr", "T", "|T", "=T", "<T", ">T"]
 
 # NOTE: Nested literals get flattened and de-duplicated at runtime, which isn't
 # the case for a `Union` of `Literal`s.

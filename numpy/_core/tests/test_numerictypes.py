@@ -542,15 +542,13 @@ class TestIsDType:
             np.isdtype(np.int64, "int64")
 
     def test_isdtype_string_dtype(self):
-        # gh-27545: StringDType has no NumPy scalar type, but it is a
-        # built-in dtype, so `isdtype` must accept it rather than raise
+        # gh-27545
         dt = np.dtypes.StringDType()
         assert not np.isdtype(dt, "bool")
         for kind in self.dtype_group_dict:
             assert not np.isdtype(dt, kind)
 
-        # matches itself and the StringDType class, which stands in for
-        # the scalar type that identifies the other dtypes
+        assert np.isdtype(dt, np.vstr)
         assert np.isdtype(dt, np.dtypes.StringDType)
         assert np.isdtype(dt, ("numeric", np.dtypes.StringDType))
         assert not np.isdtype(dt, ("integral", np.int64))

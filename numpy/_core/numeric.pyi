@@ -240,6 +240,7 @@ from .numerictypes import (
     unsignedinteger,
     ushort,
     void,
+    vstr,
 )
 from .umath import (
     absolute,
@@ -633,6 +634,7 @@ __all__ = [
     "vecdot",
     "vecmat",
     "void",
+    "vstr",
     "where",
     "zeros",
     "zeros_like",

@@ -96,3 +96,6 @@
 
 # Version 23 (NumPy 2.6.0) New abstract DTypes
 0x00000017 = de1ab894bb2da2c14f51f382edb438ea
+
+# Version 24 (NumPy 2.7.0) Add PyVStrArrType_Type
+0x00000018 = 5c21a364ca2250fdfc6795b43e29554e

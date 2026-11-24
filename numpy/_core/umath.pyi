@@ -18972,7 +18972,7 @@ class _ufunc_21_extremum(_ufunc_21[Literal[None]], Generic[_T_contra]):  # type:
         keepdims: Literal[False] = False,
         initial: str = ...,
         where: _ArrayLikeBool_co = True,
-    ) -> str: ...
+    ) -> np.vstr: ...
     @overload  # ~str, keepdims=True
     def reduce(
         self: _ufunc_21_extremum[str],

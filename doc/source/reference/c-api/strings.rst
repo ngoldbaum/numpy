@@ -8,6 +8,19 @@ NpyString API
 This API allows access to the UTF-8 string data stored in NumPy StringDType
 arrays. See :ref:`NEP-55 <NEP55>` for
 more in-depth details into the design of StringDType.
+The functions documented here do not accept ``numpy.vstr`` scalars, which are
+instances of :c:data:`PyVStrArrType_Type`.
+
+.. c:var:: PyTypeObject PyVStrArrType_Type
+
+   The Python type of ``numpy.vstr``, the scalar you get when indexing a
+   StringDType array. A ``numpy.vstr`` is also a Python ``str``, so use the
+   `Python unicode C API <https://docs.python.org/3/c-api/unicode.html>`_ to
+   read it.
+
+   .. versionadded:: 2.7
+      Only available when ``NPY_TARGET_VERSION`` is at least
+      ``NPY_2_7_API_VERSION``.
 
 Examples
 --------

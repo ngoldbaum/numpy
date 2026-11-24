@@ -223,6 +223,7 @@ typedef struct PyVoidScalarObject PyVoidScalarObject;
 #define PyArrayScalar_ASSIGN(obj, cls, val) \
         PyArrayScalar_VAL(obj, cls) = val
 #define PyStringScalarObject PyBytesObject
+#define PyVStrScalarObject PyUnicodeObject
 #endif
 
 #endif  /* NUMPY_CORE_INCLUDE_NUMPY_ARRAYSCALARS_H_ */

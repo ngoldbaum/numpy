@@ -7196,7 +7196,8 @@ add_newdoc('numpy._core.multiarray', 'StringDType',
     Create a StringDType instance.
 
     StringDType can be used to store UTF-8 encoded variable-width strings in
-    a NumPy array.
+    a NumPy array. Indexing the array returns a :class:`numpy.vstr` scalar,
+    a ``str`` subclass, or the ``na_object`` instance for a missing entry.
 
     Parameters
     ----------

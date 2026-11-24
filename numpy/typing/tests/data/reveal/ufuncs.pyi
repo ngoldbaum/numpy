@@ -3925,7 +3925,7 @@ assert_type(np.maximum(_T_1d, _T_1d), np.ndarray[tuple[Any, ...], np.dtypes.Stri
 assert_type(np.maximum.at(_T_1d, 1, _T_1d), None)
 
 assert_type(np.maximum.reduce(_T_1d), np.ndarray[tuple[Any, ...], np.dtypes.StringDType] | Any)
-assert_type(np.maximum.reduce(_T_1d, axis=None), str)
+assert_type(np.maximum.reduce(_T_1d, axis=None), np.vstr)
 assert_type(np.maximum.reduce(_T_1d, keepdims=True), np.ndarray[tuple[Any, ...], np.dtypes.StringDType])
 
 assert_type(np.maximum.accumulate(_T_1d), np.ndarray[tuple[int], np.dtypes.StringDType])

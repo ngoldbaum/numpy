@@ -403,6 +403,11 @@ class TestAsCtypesType:
             else:
                 numpy_scalar = _scalar_type(1)
 
+            if _scalar_type == np.vstr:
+                with pytest.raises(AttributeError, match="do not expose"):
+                    np.ctypeslib.as_ctypes(numpy_scalar)
+                continue
+
             with pytest.raises(
                 TypeError, match="readonly arrays unsupported"
             ):

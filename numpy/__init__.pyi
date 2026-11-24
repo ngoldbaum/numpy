@@ -727,7 +727,7 @@ __all__ = [
     "complexfloating", "character", "unsignedinteger", "inexact", "generic", "floating",
     "integer", "signedinteger", "number", "flexible", "bool", "float16", "float32",
     "float64", "longdouble", "complex64", "complex128", "clongdouble",
-    "bytes_", "str_", "void", "object_", "datetime64", "timedelta64", "int8", "byte",
+    "bytes_", "str_", "vstr", "void", "object_", "datetime64", "timedelta64", "int8", "byte",
     "uint8", "ubyte", "int16", "short", "uint16", "ushort", "int32", "intc", "uint32",
     "uintc", "int64", "long", "uint64", "ulong", "longlong", "ulonglong", "intp",
     "uintp", "double", "cdouble", "single", "csingle", "half", "bool_", "int_", "uint",
@@ -1282,6 +1282,16 @@ class _DTypeMeta(type):
 class dtype(Generic[_ScalarT_co], metaclass=_DTypeMeta):
     def __hash__(self) -> int: ...
 
+    @overload
+    def __new__[NaT](
+        cls,
+        dtype: dtypes.StringDType[NaT],
+        align: py_bool = False,
+        copy: py_bool = False,
+        *,
+        metadata: dict[py_str, Any] = ...,
+    ) -> dtypes.StringDType[NaT]: ...
+
     # Overload for `dtype` instances, scalar types, and instances that have a
     # `dtype: dtype[ScalarT]` attribute
     @overload
@@ -1690,11 +1700,10 @@ class dtype(Generic[_ScalarT_co], metaclass=_DTypeMeta):
         metadata: dict[py_str, Any] = ...,
     ) -> dtype[timedelta64]: ...
 
-    # `StringDType` requires special treatment because it has no scalar type
     @overload
     def __new__(
         cls,
-        dtype: dtypes.StringDType | _StringCodes,
+        dtype: _StringCodes,
         align: py_bool = False,
         copy: py_bool = False,
         *,
@@ -2650,15 +2659,8 @@ class ndarray(_ArrayOrScalarCommon, Generic[_ShapeT_co, _DTypeT_co]):
     def flat(self, flat: ArrayLike, /) -> None: ...
 
     #
-    @overload  # use the same output type as that of the underlying `generic`
+    # use the same output type as that of the underlying `generic`
     def item[T](self: NDArray[generic[T]], i0: SupportsIndex | tuple[SupportsIndex, ...] = ..., /, *args: SupportsIndex) -> T: ...
-    @overload  # special casing for `StringDType`, which has no scalar type
-    def item(
-        self: ndarray[Any, dtypes.StringDType],
-        arg0: SupportsIndex | tuple[SupportsIndex, ...] = ...,
-        /,
-        *args: SupportsIndex,
-    ) -> str: ...
 
     # keep in sync with `ma.MaskedArray.tolist`
     @overload  # this first overload prevents mypy from over-eagerly selecting `tuple[()]` in case of `_AnyShape`
@@ -6855,11 +6857,9 @@ class ndarray(_ArrayOrScalarCommon, Generic[_ShapeT_co, _DTypeT_co]):
         self: ndarray[tuple[Never, Never, Never, Never, Never, Never, Never, Never, Never], Any], /
     ) -> Iterator[Any]: ...
     @overload  # == 1-d & dtype[T \ object_]
-    def __iter__[ScalarT: _ScalarNotObject](self: ndarray[_1D, _dtype[ScalarT]], /) -> Iterator[ScalarT]: ...
+    def __iter__[ScalarT: _ScalarNotObject | vstr](self: ndarray[_1D, _dtype[ScalarT]], /) -> Iterator[ScalarT]: ...
     @overload  # == 1-d & dtype[object_]
     def __iter__[ItemT](self: ndarray[_1D, _dtype[object_[ItemT]]], /) -> Iterator[ItemT]: ...
-    @overload  # == 1-d & StringDType
-    def __iter__(self: ndarray[_1D, dtypes.StringDType], /) -> Iterator[str]: ...
     @overload  # == 2-d
     def __iter__[DTypeT: _dtype](self: ndarray[_2D, DTypeT], /) -> Iterator[ndarray[_1D, DTypeT]]: ...
     @overload  # == 3-d
@@ -16124,6 +16124,21 @@ class bytes_(character[bytes], bytes):  # type: ignore[misc]
 
 @disjoint_base
 class str_(character[str], str):  # type: ignore[misc]
+    @overload
+    def __new__(cls, value: object = "", /) -> Self: ...
+    @overload
+    def __new__(cls, value: bytes, /, encoding: str, errors: str = "strict") -> Self: ...
+
+    #
+    @override
+    def __hash__(self, /) -> int: ...
+
+    # re-declare inherited `str.__getitem__` shadowed by `generic.__getitem__`
+    @override
+    def __getitem__(self, key: SupportsIndex | slice[SupportsIndex | None], /) -> str: ...  # type: ignore[override]
+
+@disjoint_base
+class vstr(generic[str], str):  # type: ignore[misc]
     @overload
     def __new__(cls, value: object = "", /) -> Self: ...
     @overload

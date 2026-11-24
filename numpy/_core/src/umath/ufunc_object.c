@@ -696,6 +696,13 @@ convert_ufunc_arguments(PyUFuncObject *ufunc,
             out_op[i] = (PyArrayObject *)obj;
             Py_INCREF(out_op[i]);
         }
+        else if (PyArray_IsScalar(obj, VStr)) {
+            /* array coercion would treat a vstr as a str and give a 'U' array */
+            out_op[i] = (PyArrayObject *)PyArray_FromScalar(obj, NULL);
+            if (out_op[i] == NULL) {
+                goto fail;
+            }
+        }
         else {
             /* Convert the input to an array and check for special cases */
             out_op[i] = (PyArrayObject *)PyArray_FromAny(obj, NULL, 0, 0, 0, NULL);

@@ -224,6 +224,15 @@ A byte string.
 When used in arrays, this type strips trailing null bytes.
 """)
 
+add_newdoc_for_scalar_type('vstr', '(value="", /, *args, **kwargs)', r"""
+A variable-width string, the scalar type of `numpy.dtypes.StringDType`.
+
+.. versionadded:: 2.7
+
+>>> np.array(["abc"], dtype="T")[0]
+np.vstr('abc')
+""")
+
 add_newdoc_for_scalar_type('void', '(length_or_data, /, dtype=None)', r"""
 np.void(length_or_data, /, dtype=None)
 

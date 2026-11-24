@@ -153,6 +153,7 @@ multiarray_dtype_api = {
     'PyArray_UnsignedIntegerAbstractDType':
         (381, 'PyArray_DTypeMeta', MinVersion("2.6")),
     'PyArray_InexactAbstractDType': (382, 'PyArray_DTypeMeta', MinVersion("2.6")),
+    'PyVStrArrType_Type': (383, 'PyTypeObject', MinVersion("2.7")),
 }
 
 # define NPY_NUMUSERTYPES (*(int *)PyArray_API[6])

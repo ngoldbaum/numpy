@@ -1814,6 +1814,11 @@ gentype_interface_get(PyObject *self, void *NPY_UNUSED(ignored))
     PyArray_Descr *array_descr = NULL;
     PyObject *inter = NULL;
 
+    if (PyArray_IsScalar(self, VStr)) {
+        PyErr_SetString(PyExc_AttributeError,
+                "vstr scalars do not expose packed StringDType storage");
+        return NULL;
+    }
 
     array_descr = PyArray_DescrFromScalar(self);
     if (array_descr == NULL) {
@@ -4596,6 +4601,58 @@ NPY_NO_EXPORT PyTypeObject Py@Name@ArrType_Type = {
 /**end repeat**/
 
 
+NPY_NO_EXPORT PyTypeObject PyVStrArrType_Type = {
+    PyVarObject_HEAD_INIT(NULL, 0)
+    .tp_name = "numpy.vstr",
+    .tp_basicsize = sizeof(PyUnicodeObject),
+};
+
+NPY_NO_EXPORT PyObject *
+new_vstr(const char *buf, Py_ssize_t size)
+{
+    PyObject *value = PyUnicode_FromStringAndSize(buf, size);
+    if (value == NULL) {
+        return NULL;
+    }
+    PyObject *ret = PyObject_CallOneArg((PyObject *)&PyVStrArrType_Type, value);
+    Py_DECREF(value);
+    return ret;
+}
+
+static PyObject *
+vstr_reduce(PyObject *self, PyObject *NPY_UNUSED(args))
+{
+    PyObject *value = PyUnicode_FromObject(self);
+    if (value == NULL) {
+        return NULL;
+    }
+    return Py_BuildValue("O(N)", Py_TYPE(self), value);
+}
+
+static PyMethodDef vstr_methods[] = {
+    {"__reduce__", vstr_reduce, METH_NOARGS, NULL},
+    {NULL, NULL, 0, NULL}
+};
+
+static PyObject *
+vstrtype_repr(PyObject *self)
+{
+    PyObject *ret = PyUnicode_Type.tp_repr(self);
+    if (ret == NULL) {
+        return NULL;
+    }
+    int legacy_print_mode = get_legacy_print_mode();
+    if (legacy_print_mode == -1) {
+        Py_DECREF(ret);
+        return NULL;
+    }
+    if (legacy_print_mode > 125) {
+        Py_SETREF(ret, PyUnicode_FromFormat("np.vstr(%S)", ret));
+    }
+    return ret;
+}
+
+
 static PyMappingMethods gentype_as_mapping = {
     .mp_subscript = (binaryfunc)gen_arrtype_subscript,
 };
@@ -4826,6 +4883,10 @@ initialize_numeric_types(void)
     PyUnicodeArrType_Type.tp_repr = unicodetype_repr;
     PyUnicodeArrType_Type.tp_str = unicodetype_str;
 
+    PyVStrArrType_Type.tp_flags = BASEFLAGS;
+    PyVStrArrType_Type.tp_repr = vstrtype_repr;
+    PyVStrArrType_Type.tp_methods = vstr_methods;
+
     PyVoidArrType_Type.tp_methods = voidtype_methods;
     PyVoidArrType_Type.tp_getset = voidtype_getsets;
     PyVoidArrType_Type.tp_as_mapping = &voidtype_as_mapping;
@@ -5023,7 +5084,8 @@ static scalar_type typeobjects[] = {
     {&PyVoidArrType_Type, NPY_VOID},
     {&PyDatetimeArrType_Type, NPY_DATETIME},
     {&PyTimedeltaArrType_Type, NPY_TIMEDELTA},
-    {&PyHalfArrType_Type, NPY_HALF}
+    {&PyHalfArrType_Type, NPY_HALF},
+    {&PyVStrArrType_Type, NPY_VSTRING}
 };
 
 static int compare_types(const void * a_, const void * b_)

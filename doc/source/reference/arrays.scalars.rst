@@ -45,7 +45,7 @@ of the flexible itemsize array types (:class:`str_`,
    links to the classes and is a vector graphic. Unfortunately it looks worse
    and the html <map> element providing the linked regions is misaligned.
 
-   .. inheritance-diagram:: byte short intc int_ longlong ubyte ushort uintc uint ulonglong half single double longdouble csingle cdouble clongdouble bool_ datetime64 timedelta64 object_ bytes_ str_ void
+   .. inheritance-diagram:: byte short intc int_ longlong ubyte ushort uintc uint ulonglong half single double longdouble csingle cdouble clongdouble bool_ datetime64 timedelta64 object_ bytes_ str_ void vstr
 
 .. [#] However, array scalars are immutable, so none of the array
        scalar attributes are settable.
@@ -73,6 +73,7 @@ Array scalar type     Related Python type          Inherits?
 :class:`cdouble`      :class:`complex`             yes
 :class:`bytes_`       :class:`bytes`               yes
 :class:`str_`         :class:`str`                 yes
+:class:`vstr`         :class:`str`                 yes
 :class:`bool_`        :class:`bool`                no
 :class:`datetime64`   :class:`datetime.datetime`   no
 :class:`timedelta64`  :class:`datetime.timedelta`  no
@@ -296,6 +297,10 @@ Other types
    :class:`object_` items does not return an :class:`object_` object
    on item access, but instead returns the actual object that
    the array item refers to.
+
+.. autoclass:: numpy.vstr
+   :members: __init__
+   :exclude-members: __init__
 
 .. index:: flexible
 

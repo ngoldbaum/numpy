@@ -5203,6 +5203,7 @@ setup_scalartypes(PyObject *NPY_UNUSED(dict))
 
     DUAL_INHERIT2(String, Bytes, Character);
     DUAL_INHERIT2(Unicode, Unicode, Character);
+    DUAL_INHERIT2(VStr, Unicode, Generic);
 
     SINGLE_INHERIT(Void, Flexible);
 
@@ -5267,6 +5268,16 @@ initialize_global_state(multiarray_umath_state *state) {
     }
     else {
         state->global_state.warn_if_no_mem_policy = 0;
+    }
+
+    env = getenv("NPY_STRINGDTYPE_SCALAR");
+    if (env != NULL && strcmp(env, "str") == 0) {
+        state->global_state.stringdtype_str_elements = 1;
+    }
+    else if (env != NULL && env[0] != '\0' && strcmp(env, "vstr") != 0) {
+        PyErr_Format(PyExc_ValueError,
+                     "NPY_STRINGDTYPE_SCALAR must be 'vstr' or 'str', got '%s'", env);
+        return -1;
     }
 
     return 0;
@@ -5719,6 +5730,17 @@ _multiarray_umath_exec_impl(PyObject *m, multiarray_umath_state *state) {
         return -1;
     }
     PyDict_SetItemString(d, "StringDType", (PyObject *)&PyArray_StringDType);
+
+    PyArray_Descr *vstr_descr = PyArray_DescrFromType(NPY_VSTRING);
+    if (vstr_descr == NULL) {
+        return -1;
+    }
+    int res = PyDict_SetItemString(
+            PyDict_GetItemString(d, "typeinfo"), "vstr", (PyObject *)vstr_descr);
+    Py_DECREF(vstr_descr);
+    if (res < 0) {
+        return -1;
+    }
 
     // initialize static reference to a zero-like array
     state->static_pydata.zero_pyint_like_arr = PyArray_ZEROS(

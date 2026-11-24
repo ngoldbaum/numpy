@@ -5,6 +5,7 @@ import operator
 import os
 import pickle
 import string
+import subprocess
 import sys
 import tempfile
 
@@ -14,7 +15,7 @@ import numpy as np
 from numpy._core.tests._natype import pd_NA
 from numpy.dtypes import StringDType
 from numpy.exceptions import ComplexWarning
-from numpy.testing import IS_PYPY, assert_array_equal
+from numpy.testing import IS_PYPY, IS_WASM, assert_array_equal
 from numpy.testing._private.utils import (
     assert_memory_growth_below,
     run_with_memory_limit,
@@ -197,25 +198,24 @@ def test_dtype_hash_float64_nan(coerce):
     assert hash(dtype) == hash(other)
 
 
-def test_dtype_repr(dtype):
+def test_dtype_repr(dtype, na_object):
     if not dtype._has_na and dtype.coerce:
         assert repr(dtype) == "StringDType()"
     elif dtype.coerce:
-        assert repr(dtype) == f"StringDType(na_object={dtype.na_object!r})"
+        assert repr(dtype) == f"StringDType(na_object={na_object!r})"
     elif not dtype._has_na:
         assert repr(dtype) == "StringDType(coerce=False)"
     else:
         assert (
             repr(dtype)
-            == f"StringDType(na_object={dtype.na_object!r}, coerce=False)"
+            == f"StringDType(na_object={na_object!r}, coerce=False)"
         )
 
 
-def test_create_with_na(dtype):
+def test_create_with_na(dtype, na_object):
     if not dtype._has_na:
         pytest.skip("does not have an na object")
-    na_val = dtype.na_object
-    string_list = ["hello", na_val, "world"]
+    string_list = ["hello", na_object, "world"]
     arr = np.array(string_list, dtype=dtype)
     assert str(arr) == "[" + " ".join([repr(s) for s in string_list]) + "]"
     assert arr[1] is dtype.na_object
@@ -1146,6 +1146,7 @@ def test_pickle(dtype, string_list):
     assert_array_equal(res[0], arr)
     assert res[1] == dtype
     assert hash(res[1]) == hash(dtype)
+    assert type(pickle.loads(pickle.dumps(arr[0]))) is np.vstr
 
     os.remove(f.name)
 
@@ -1155,6 +1156,7 @@ def test_stdlib_copy(dtype, string_list):
 
     assert_array_equal(copy.copy(arr), arr)
     assert_array_equal(copy.deepcopy(arr), arr)
+    assert type(copy.deepcopy(arr[0])) is np.vstr
 
 
 SORT_STRINGS = [
@@ -3944,3 +3946,65 @@ def test_nditer_distinct_allocators():
         for chunk in it:
             chunk[...] = a_obj[0]
     assert res.tolist() == [a_obj[0]] * 20
+
+
+def test_scalar_type(dtype, string_list):
+    arr = np.array(string_list, dtype=dtype)
+    assert dtype.type is np.vstr
+    assert np.dtype(np.vstr) == np.dtype("vstr") == StringDType()
+    for val, expected in zip(arr, string_list):
+        assert type(val) is np.vstr
+        assert val == expected
+    assert type(arr[0]) is np.vstr
+    assert type(arr.max()) is np.vstr
+    assert repr(arr[0]) == f"np.vstr({string_list[0]!r})"
+    assert type(arr[0] + "!") is str
+    assert type(arr[0].item()) is str
+    assert [type(val) for val in arr.tolist()] == [str] * len(string_list)
+
+
+def test_string_na_object_is_vstr():
+    dtype = StringDType(na_object="missing")
+    arr = np.array(["hello", "missing"], dtype=dtype)
+    assert type(dtype.na_object) is np.vstr
+    assert arr[1] is dtype.na_object
+    assert type(arr.tolist()[1]) is str
+
+
+def test_scalar_discovered_like_str(string_list):
+    arr = np.array(string_list, dtype="T")
+    assert np.array(arr[0]).dtype == np.array(string_list[0]).dtype
+    assert np.array(list(arr)).dtype == np.array(string_list).dtype
+
+
+def test_scalar_operand(dtype):
+    arr = np.array(["hello", "world"], dtype=dtype)
+    val = np.vstr("A¢☃€ 😊")
+    arr[0] = val
+    assert_array_equal(arr, np.array([str(val), "world"], dtype=dtype))
+    assert_array_equal(arr == val, [True, False])
+    assert_array_equal(arr + val, np.array([val * 2, "world" + val], dtype=dtype))
+    assert type(np.add(val, "!")) is np.vstr
+    assert np.int64(2) * val == val * 2
+    assert (np.array(["hello"]) + val).dtype == StringDType()
+
+
+@pytest.mark.skipif(IS_WASM, reason="cannot start subprocess")
+def test_str_elements_environment():
+    code = (
+        "import numpy as np\n"
+        "dtype = np.dtypes.StringDType(na_object='missing')\n"
+        "arr = np.array(['hello', 'missing'], dtype=dtype)\n"
+        "assert [type(val) for val in arr] == [str, str]\n"
+        "assert type(arr.max()) is str\n"
+        "assert type(dtype.na_object) is str\n"
+        "assert dtype.type is np.vstr\n"
+    )
+    env = {**os.environ, "NPY_STRINGDTYPE_SCALAR": "str"}
+    subprocess.run([sys.executable, "-c", code], check=True, env=env)
+
+    env["NPY_STRINGDTYPE_SCALAR"] = "invalid"
+    res = subprocess.run([sys.executable, "-c", "import numpy"], env=env,
+                         capture_output=True, text=True)
+    assert res.returncode != 0
+    assert "NPY_STRINGDTYPE_SCALAR must be 'vstr' or 'str'" in res.stderr

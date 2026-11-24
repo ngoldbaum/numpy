@@ -601,7 +601,7 @@ def unstack(
     /,
     *,
     axis: int = 0,
-) -> tuple[str, ...]: ...
+) -> tuple[np.vstr, ...]: ...
 @overload  # 2d
 def unstack[DTypeT: np.dtype](
     array: np.ndarray[tuple[int, int], DTypeT],

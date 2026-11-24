@@ -124,7 +124,7 @@ def _scalar_str(dtype, short):
         else:
             return f"'{byteorder}U{dtype.itemsize // 4}'"
 
-    elif dtype.type is str:
+    elif dtype.type is np.vstr:
         return "'T'"
 
     elif not type(dtype)._legacy:

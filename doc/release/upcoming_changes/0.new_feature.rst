@@ -1,0 +1,10 @@
+New ``numpy.vstr`` scalar type for ``StringDType``
+--------------------------------------------------
+`numpy.dtypes.StringDType` now has a NumPy scalar type, `numpy.vstr`, a
+subclass of both `str` and `numpy.generic`. Indexing or iterating over a
+``StringDType`` array returns `numpy.vstr` instances, which have the
+attributes and methods of other NumPy scalars, such as ``dtype`` and
+``item()``. Missing entries are still returned as the ``na_object``.
+
+The type object is available in the C API as ``PyVStrArrType_Type`` when
+``NPY_TARGET_VERSION`` is at least ``NPY_2_7_API_VERSION``.
