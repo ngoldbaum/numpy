@@ -2447,6 +2447,17 @@ string_object_bool_output_promoter(
 }
 
 static int
+string_object_promoter(
+        PyObject *ufunc, PyArray_DTypeMeta *const op_dtypes[],
+        PyArray_DTypeMeta *const signature[],
+        PyArray_DTypeMeta *new_op_dtypes[])
+{
+    return string_inputs_promoter(
+            ufunc, op_dtypes, signature,
+            new_op_dtypes, &PyArray_ObjectDType, &PyArray_ObjectDType);
+}
+
+static int
 string_unicode_bool_output_promoter(
         PyObject *ufunc, PyArray_DTypeMeta *const op_dtypes[],
         PyArray_DTypeMeta *const signature[],
@@ -2897,6 +2908,17 @@ init_stringdtype_ufuncs(PyObject *umath)
                           &PyArray_IntAbstractDType, string_tail, 1,
                           string_multiply_promoter) < 0) {
         return -1;
+    }
+
+    PyArray_DTypeMeta *object_tail[] = {&PyArray_ObjectDType};
+    const char *object_ufunc_names[] = {"add", "multiply", "minimum", "maximum"};
+
+    for (int i = 0; i < 4; i++) {
+        if (add_promoter_pair(umath, object_ufunc_names[i], &PyArray_StringDType,
+                              &PyArray_ObjectDType, object_tail, 1,
+                              string_object_promoter) < 0) {
+            return -1;
+        }
     }
 
     PyArray_DTypeMeta *findlike_dtypes[] = {

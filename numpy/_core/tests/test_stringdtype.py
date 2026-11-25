@@ -2327,6 +2327,21 @@ def test_add_promoter_reduce():
     np.add.reduce(np.array(["a", "b"], dtype="U"), dtype=np.dtypes.StringDType)
 
 
+@pytest.mark.parametrize("ufunc", [np.add, np.multiply, np.minimum, np.maximum])
+def test_object_promoter(ufunc, string_list):
+    arr = np.array(string_list, dtype=StringDType())
+    if ufunc is np.multiply:
+        other = np.arange(len(string_list)).astype(object)
+    else:
+        other = np.array(string_list[::-1], dtype=object)
+    for res, expected in [
+        (ufunc(arr, other), ufunc(arr.astype(object), other)),
+        (ufunc(other, arr), ufunc(other, arr.astype(object))),
+    ]:
+        assert res.dtype == object
+        assert_array_equal(res, expected)
+
+
 def test_multiply_reduce():
     # At the time of writing (NumPy 2.0) this is very limited (and rather
     # ridiculous anyway).  But it works and actually makes some sense...
