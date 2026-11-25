@@ -100,10 +100,10 @@ def multiply[ShapeT: _Shape, CharT: np.character](
     i: _IntLike_co,
 ) -> np.ndarray[ShapeT, np.dtype[CharT]]: ...
 @overload  # Nd vstr
-def multiply[ShapeT: _Shape](
-    a: np.ndarray[ShapeT, np.dtypes.StringDType],
+def multiply[ShapeT: _Shape, DTypeT: np.dtype[np.vstr]](
+    a: np.ndarray[ShapeT, DTypeT],
     i: _IntLike_co,
-) -> np.ndarray[ShapeT, np.dtypes.StringDType]: ...
+) -> np.ndarray[ShapeT, DTypeT]: ...
 @overload  # 0d str
 def multiply(a: str, i: _IntLike_co) -> _Array0D[np.str_]: ...
 @overload  # 0d bytes
@@ -132,10 +132,10 @@ def mod[ShapeT: _Shape, CharT: np.character](
     values: _ScalarLike_co,
 ) -> np.ndarray[ShapeT, np.dtype[CharT]]: ...
 @overload  # Nd vstr
-def mod[ShapeT: _Shape](
-    a: np.ndarray[ShapeT, np.dtypes.StringDType],
+def mod[ShapeT: _Shape, DTypeT: np.dtype[np.vstr]](
+    a: np.ndarray[ShapeT, DTypeT],
     values: _ScalarLike_co,
-) -> np.ndarray[ShapeT, np.dtypes.StringDType]: ...
+) -> np.ndarray[ShapeT, DTypeT]: ...
 @overload  # 0d str, Nd
 def mod[ShapeT: _Shape](
     a: str,
@@ -170,7 +170,7 @@ def mod(a: T_co, values: Any) -> _StringDTypeOrUnicodeArray: ...
 #
 @overload  # Nd str | vstr
 def find[ShapeT: _Shape](
-    a: np.ndarray[ShapeT, np.dtype[np.str_] | np.dtypes.StringDType],
+    a: np.ndarray[ShapeT, np.dtype[np.str_] | np.dtype[np.vstr]],
     sub: str,
     start: _IntLike_co = 0,
     end: _IntLike_co | None = None,
@@ -221,7 +221,7 @@ def find(
 # keep in sync with `find`
 @overload  # Nd str | vstr
 def rfind[ShapeT: _Shape](
-    a: np.ndarray[ShapeT, np.dtype[np.str_] | np.dtypes.StringDType],
+    a: np.ndarray[ShapeT, np.dtype[np.str_] | np.dtype[np.vstr]],
     sub: str,
     start: _IntLike_co = 0,
     end: _IntLike_co | None = None,
@@ -272,7 +272,7 @@ def rfind(
 # keep in sync with `find`
 @overload  # Nd str | vstr
 def index[ShapeT: _Shape](
-    a: np.ndarray[ShapeT, np.dtype[np.str_] | np.dtypes.StringDType],
+    a: np.ndarray[ShapeT, np.dtype[np.str_] | np.dtype[np.vstr]],
     sub: str,
     start: _IntLike_co = 0,
     end: _IntLike_co | None = None,
@@ -323,7 +323,7 @@ def index(
 # keep in sync with `find`
 @overload  # Nd str | vstr
 def rindex[ShapeT: _Shape](
-    a: np.ndarray[ShapeT, np.dtype[np.str_] | np.dtypes.StringDType],
+    a: np.ndarray[ShapeT, np.dtype[np.str_] | np.dtype[np.vstr]],
     sub: str,
     start: _IntLike_co = 0,
     end: _IntLike_co | None = None,
@@ -374,7 +374,7 @@ def rindex(
 # keep in sync with `find`
 @overload  # Nd str | vstr
 def count[ShapeT: _Shape](
-    a: np.ndarray[ShapeT, np.dtype[np.str_] | np.dtypes.StringDType],
+    a: np.ndarray[ShapeT, np.dtype[np.str_] | np.dtype[np.vstr]],
     sub: str,
     start: _IntLike_co = 0,
     end: _IntLike_co | None = None,
@@ -425,7 +425,7 @@ def count(
 # keep in sync with `endswith`
 @overload  # Nd str | vstr
 def startswith[ShapeT: _Shape](
-    a: np.ndarray[ShapeT, np.dtype[np.str_] | np.dtypes.StringDType],
+    a: np.ndarray[ShapeT, np.dtype[np.str_] | np.dtype[np.vstr]],
     prefix: str,
     start: _IntLike_co = 0,
     end: _IntLike_co | None = None,
@@ -476,7 +476,7 @@ def startswith(
 # keep in sync with `startswith`
 @overload  # Nd str | vstr
 def endswith[ShapeT: _Shape](
-    a: np.ndarray[ShapeT, np.dtype[np.str_] | np.dtypes.StringDType],
+    a: np.ndarray[ShapeT, np.dtype[np.str_] | np.dtype[np.vstr]],
     suffix: str,
     start: _IntLike_co = 0,
     end: _IntLike_co | None = None,
@@ -543,7 +543,7 @@ def decode(a: S_co, encoding: str | None = None, errors: str | None = None) -> N
 # keep in sync with `decode`
 @overload  # Nd
 def encode[ShapeT: _Shape](
-    a: np.ndarray[ShapeT, np.dtype[np.str_] | np.dtypes.StringDType],
+    a: np.ndarray[ShapeT, np.dtype[np.str_] | np.dtype[np.vstr]],
     encoding: str | None = None,
     errors: str | None = None,
 ) -> np.ndarray[ShapeT, np.dtype[np.bytes_]]: ...
@@ -563,10 +563,10 @@ def expandtabs[ShapeT: _Shape, CharT: np.character](
     tabsize: _IntLike_co = 8,
 ) -> np.ndarray[ShapeT, np.dtype[CharT]]: ...
 @overload  # Nd vstr
-def expandtabs[ShapeT: _Shape](
-    a: np.ndarray[ShapeT, np.dtypes.StringDType],
+def expandtabs[ShapeT: _Shape, DTypeT: np.dtype[np.vstr]](
+    a: np.ndarray[ShapeT, DTypeT],
     tabsize: _IntLike_co = 8,
-) -> np.ndarray[ShapeT, np.dtypes.StringDType]: ...
+) -> np.ndarray[ShapeT, DTypeT]: ...
 @overload  # 0d str
 def expandtabs(a: str, tabsize: _IntLike_co = 8) -> _Array0D[np.str_]: ...
 @overload  # 0d bytes
@@ -596,11 +596,11 @@ def center[ShapeT: _Shape, CharT: np.character](
     fillchar: _CharLike_co = " ",
 ) -> np.ndarray[ShapeT, np.dtype[CharT]]: ...
 @overload  # Nd vstr
-def center[ShapeT: _Shape](
-    a: np.ndarray[ShapeT, np.dtypes.StringDType],
+def center[ShapeT: _Shape, DTypeT: np.dtype[np.vstr]](
+    a: np.ndarray[ShapeT, DTypeT],
     width: _IntLike_co,
     fillchar: str = " ",
-) -> np.ndarray[ShapeT, np.dtypes.StringDType]: ...
+) -> np.ndarray[ShapeT, DTypeT]: ...
 @overload  # 0d str
 def center(a: str, width: _IntLike_co, fillchar: _CharLike_co = " ") -> _Array0D[np.str_]: ...
 @overload  # 0d bytes
@@ -630,11 +630,11 @@ def ljust[ShapeT: _Shape, CharT: np.character](
     fillchar: _CharLike_co = " ",
 ) -> np.ndarray[ShapeT, np.dtype[CharT]]: ...
 @overload  # Nd vstr
-def ljust[ShapeT: _Shape](
-    a: np.ndarray[ShapeT, np.dtypes.StringDType],
+def ljust[ShapeT: _Shape, DTypeT: np.dtype[np.vstr]](
+    a: np.ndarray[ShapeT, DTypeT],
     width: _IntLike_co,
     fillchar: str = " ",
-) -> np.ndarray[ShapeT, np.dtypes.StringDType]: ...
+) -> np.ndarray[ShapeT, DTypeT]: ...
 @overload  # 0d str
 def ljust(a: str, width: _IntLike_co, fillchar: _CharLike_co = " ") -> _Array0D[np.str_]: ...
 @overload  # 0d bytes
@@ -664,11 +664,11 @@ def rjust[ShapeT: _Shape, CharT: np.character](
     fillchar: _CharLike_co = " ",
 ) -> np.ndarray[ShapeT, np.dtype[CharT]]: ...
 @overload  # Nd vstr
-def rjust[ShapeT: _Shape](
-    a: np.ndarray[ShapeT, np.dtypes.StringDType],
+def rjust[ShapeT: _Shape, DTypeT: np.dtype[np.vstr]](
+    a: np.ndarray[ShapeT, DTypeT],
     width: _IntLike_co,
     fillchar: str = " ",
-) -> np.ndarray[ShapeT, np.dtypes.StringDType]: ...
+) -> np.ndarray[ShapeT, DTypeT]: ...
 @overload  # 0d str
 def rjust(a: str, width: _IntLike_co, fillchar: _CharLike_co = " ") -> _Array0D[np.str_]: ...
 @overload  # 0d bytes
@@ -692,7 +692,7 @@ def rjust(a: T_co, width: i_co, fillchar: U_co | T_co = " ") -> _StringDTypeOrUn
 
 # keep in sync with `strip`
 @overload  # Nd str | vstr
-def lstrip[ShapeT: _Shape, DTypeT: np.dtype[np.str_] | np.dtypes.StringDType](
+def lstrip[ShapeT: _Shape, DTypeT: np.dtype[np.str_] | np.dtype[np.vstr]](
     a: np.ndarray[ShapeT, DTypeT],
     chars: str | None = None,
 ) -> np.ndarray[ShapeT, DTypeT]: ...
@@ -724,7 +724,7 @@ def lstrip(a: T_co, chars: T_co | None = None) -> _StringDTypeOrUnicodeArray | A
 
 # keep in sync with `strip`
 @overload  # Nd str | vstr
-def rstrip[ShapeT: _Shape, DTypeT: np.dtype[np.str_] | np.dtypes.StringDType](
+def rstrip[ShapeT: _Shape, DTypeT: np.dtype[np.str_] | np.dtype[np.vstr]](
     a: np.ndarray[ShapeT, DTypeT],
     chars: str | None = None,
 ) -> np.ndarray[ShapeT, DTypeT]: ...
@@ -756,7 +756,7 @@ def rstrip(a: T_co, chars: T_co | None = None) -> _StringDTypeOrUnicodeArray | A
 
 # keep in sync with `lstrip` and `rstrip`
 @overload  # Nd str | vstr
-def strip[ShapeT: _Shape, DTypeT: np.dtype[np.str_] | np.dtypes.StringDType](
+def strip[ShapeT: _Shape, DTypeT: np.dtype[np.str_] | np.dtype[np.vstr]](
     a: np.ndarray[ShapeT, DTypeT],
     chars: str | None = None,
 ) -> np.ndarray[ShapeT, DTypeT]: ...
@@ -793,10 +793,10 @@ def zfill[ShapeT: _Shape, CharT: np.character](
     width: _IntLike_co,
 ) -> np.ndarray[ShapeT, np.dtype[CharT]]: ...
 @overload  # Nd vstr
-def zfill[ShapeT: _Shape](
-    a: np.ndarray[ShapeT, np.dtypes.StringDType],
+def zfill[ShapeT: _Shape, DTypeT: np.dtype[np.vstr]](
+    a: np.ndarray[ShapeT, DTypeT],
     width: _IntLike_co,
-) -> np.ndarray[ShapeT, np.dtypes.StringDType]: ...
+) -> np.ndarray[ShapeT, DTypeT]: ...
 @overload  # 0d str
 def zfill(a: str, width: _IntLike_co) -> _Array0D[np.str_]: ...
 @overload  # 0d bytes
@@ -820,7 +820,7 @@ def zfill(a: T_co, width: i_co) -> _StringDTypeOrUnicodeArray: ...
 
 # keep in sync with `lower`, `swapcase`, `capitalize`, and `title`
 @overload  # Nd
-def upper[ShapeT: _Shape, DTypeT: np.dtype[np.character] | np.dtypes.StringDType](
+def upper[ShapeT: _Shape, DTypeT: np.dtype[np.character] | np.dtype[np.vstr]](
     a: np.ndarray[ShapeT, DTypeT],
 ) -> np.ndarray[ShapeT, DTypeT]: ...
 @overload  # 0d str
@@ -846,7 +846,7 @@ def upper(a: T_co) -> _StringDTypeOrUnicodeArray: ...
 
 # keep in sync with `upper`
 @overload  # Nd
-def lower[ShapeT: _Shape, DTypeT: np.dtype[np.character] | np.dtypes.StringDType](
+def lower[ShapeT: _Shape, DTypeT: np.dtype[np.character] | np.dtype[np.vstr]](
     a: np.ndarray[ShapeT, DTypeT],
 ) -> np.ndarray[ShapeT, DTypeT]: ...
 @overload  # 0d str
@@ -872,7 +872,7 @@ def lower(a: T_co) -> _StringDTypeOrUnicodeArray: ...
 
 # keep in sync with `upper`
 @overload  # Nd
-def swapcase[ShapeT: _Shape, DTypeT: np.dtype[np.character] | np.dtypes.StringDType](
+def swapcase[ShapeT: _Shape, DTypeT: np.dtype[np.character] | np.dtype[np.vstr]](
     a: np.ndarray[ShapeT, DTypeT],
 ) -> np.ndarray[ShapeT, DTypeT]: ...
 @overload  # 0d str
@@ -898,7 +898,7 @@ def swapcase(a: T_co) -> _StringDTypeOrUnicodeArray: ...
 
 # keep in sync with `upper`
 @overload  # Nd
-def capitalize[ShapeT: _Shape, DTypeT: np.dtype[np.character] | np.dtypes.StringDType](
+def capitalize[ShapeT: _Shape, DTypeT: np.dtype[np.character] | np.dtype[np.vstr]](
     a: np.ndarray[ShapeT, DTypeT],
 ) -> np.ndarray[ShapeT, DTypeT]: ...
 @overload  # 0d str
@@ -924,7 +924,7 @@ def capitalize(a: T_co) -> _StringDTypeOrUnicodeArray: ...
 
 # keep in sync with `upper`
 @overload  # Nd
-def title[ShapeT: _Shape, DTypeT: np.dtype[np.character] | np.dtypes.StringDType](
+def title[ShapeT: _Shape, DTypeT: np.dtype[np.character] | np.dtype[np.vstr]](
     a: np.ndarray[ShapeT, DTypeT],
 ) -> np.ndarray[ShapeT, DTypeT]: ...
 @overload  # 0d str
@@ -964,12 +964,12 @@ def replace[ShapeT: _Shape](
     count: _IntLike_co = -1,
 ) -> np.ndarray[ShapeT, np.dtype[np.bytes_]]: ...
 @overload  # Nd vstr
-def replace[ShapeT: _Shape](
-    a: np.ndarray[ShapeT, np.dtypes.StringDType],
+def replace[ShapeT: _Shape, DTypeT: np.dtype[np.vstr]](
+    a: np.ndarray[ShapeT, DTypeT],
     old: str,
     new: str,
     count: _IntLike_co = -1,
-) -> np.ndarray[ShapeT, np.dtypes.StringDType]: ...
+) -> np.ndarray[ShapeT, DTypeT]: ...
 @overload  # 0d str
 def replace(
     a: str,
@@ -1053,10 +1053,10 @@ def partition[ShapeT: _Shape](
     sep: _CharLike_co,
 ) -> _tuple3[np.ndarray[ShapeT, np.dtype[np.bytes_]]]: ...
 @overload  # Nd vstr
-def partition[ShapeT: _Shape](
-    a: np.ndarray[ShapeT, np.dtypes.StringDType],
+def partition[ShapeT: _Shape, DTypeT: np.dtype[np.vstr]](
+    a: np.ndarray[ShapeT, DTypeT],
     sep: str,
-) -> _tuple3[np.ndarray[ShapeT, np.dtypes.StringDType]]: ...
+) -> _tuple3[np.ndarray[ShapeT, DTypeT]]: ...
 @overload  # 0d str
 def partition(a: str, sep: _CharLike_co) -> _tuple3[_Array0D[np.str_]]: ...
 @overload  # 0d bytes
@@ -1090,10 +1090,10 @@ def rpartition[ShapeT: _Shape](
     sep: _CharLike_co,
 ) -> _tuple3[np.ndarray[ShapeT, np.dtype[np.bytes_]]]: ...
 @overload  # Nd vstr
-def rpartition[ShapeT: _Shape](
-    a: np.ndarray[ShapeT, np.dtypes.StringDType],
+def rpartition[ShapeT: _Shape, DTypeT: np.dtype[np.vstr]](
+    a: np.ndarray[ShapeT, DTypeT],
     sep: str,
-) -> _tuple3[np.ndarray[ShapeT, np.dtypes.StringDType]]: ...
+) -> _tuple3[np.ndarray[ShapeT, DTypeT]]: ...
 @overload  # 0d str
 def rpartition(a: str, sep: _CharLike_co) -> _tuple3[_Array0D[np.str_]]: ...
 @overload  # 0d bytes
@@ -1117,7 +1117,7 @@ def rpartition(a: T_co, sep: T_co) -> _tuple3[_StringDTypeOrUnicodeArray]: ...
 
 #
 @overload  # Nd str | vstr
-def translate[ShapeT: _Shape, DTypeT: np.dtype[np.str_] | np.dtypes.StringDType](
+def translate[ShapeT: _Shape, DTypeT: np.dtype[np.str_] | np.dtype[np.vstr]](
     a: np.ndarray[ShapeT, DTypeT],
     table: SupportsGetItem[int, str | int | None],
     deletechars: str | None = None,
@@ -1191,7 +1191,7 @@ def translate(
 
 #
 @overload  # Nd
-def slice[ShapeT: _Shape, DTypeT: np.dtype[np.character] | np.dtypes.StringDType](
+def slice[ShapeT: _Shape, DTypeT: np.dtype[np.character] | np.dtype[np.vstr]](
     a: np.ndarray[ShapeT, DTypeT],
     start: _IntLike_co | None = None,
     stop: _IntLike_co | _NoValueType | None = ...,  # = np._NoValue

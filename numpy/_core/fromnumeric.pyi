@@ -2132,7 +2132,7 @@ def cumsum[ScalarT: np.inexact | np.timedelta64 | np.object_](
     out: None = None,
 ) -> Array1D[ScalarT]: ...
 @overload
-def cumsum[ArrayT: np.ndarray[Any, np.dtype[np.inexact | np.timedelta64 | np.object_] | np.dtypes.StringDType]](
+def cumsum[ArrayT: np.ndarray[Any, np.dtype[np.inexact | np.timedelta64 | np.object_ | np.vstr]]](
     a: ArrayT,
     axis: SupportsIndex,
     dtype: None = None,
@@ -2244,7 +2244,7 @@ def cumulative_sum[ScalarT: np.inexact | np.timedelta64 | np.object_](
     include_initial: bool = False,
 ) -> Array1D[ScalarT]: ...
 @overload
-def cumulative_sum[ArrayT: np.ndarray[Any, np.dtype[np.inexact | np.timedelta64 | np.object_] | np.dtypes.StringDType]](
+def cumulative_sum[ArrayT: np.ndarray[Any, np.dtype[np.inexact | np.timedelta64 | np.object_ | np.vstr]]](
     x: ArrayT,
     /,
     *,

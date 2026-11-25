@@ -847,7 +847,7 @@ type _ArrayComplex128_co = NDArray[number[_64Bit] | number[_32Bit] | float16 | i
 type _ArrayNumber_co = NDArray[number | bool_]
 type _ArrayTD64_co = NDArray[timedelta64 | integer | bool_]
 
-type _ArrayString = ndarray[_AnyShape, dtype[str_] | dtypes.StringDType]
+type _ArrayString = ndarray[_AnyShape, dtype[str_] | dtype[vstr]]
 type _ArrayNumeric = NDArray[number | timedelta64 | object_]
 
 type _ScalarOrderable = number | bool_ | timedelta64 | datetime64
@@ -1283,14 +1283,14 @@ class dtype(Generic[_ScalarT_co], metaclass=_DTypeMeta):
     def __hash__(self) -> int: ...
 
     @overload
-    def __new__[NaT](
+    def __new__[NaT, ScalarT: generic](
         cls,
-        dtype: dtypes.StringDType[NaT],
+        dtype: dtypes.StringDType[NaT, ScalarT],
         align: py_bool = False,
         copy: py_bool = False,
         *,
         metadata: dict[py_str, Any] = ...,
-    ) -> dtypes.StringDType[NaT]: ...
+    ) -> dtypes.StringDType[NaT, ScalarT]: ...
 
     # Overload for `dtype` instances, scalar types, and instances that have a
     # `dtype: dtype[ScalarT]` attribute
@@ -6934,7 +6934,7 @@ class ndarray(_ArrayOrScalarCommon, Generic[_ShapeT_co, _DTypeT_co]):
     ) -> ndarray[ShapeT, _dtype[bool_]]: ...
     @overload  # 0d +str
     def __lt__[ShapeT: _Shape](
-        self: ndarray[ShapeT, _dtype[str_] | dtypes.StringDType],
+        self: ndarray[ShapeT, _dtype[str_] | _dtype[vstr]],
         other: str,
         /,
     ) -> ndarray[ShapeT, _dtype[bool_]]: ...
@@ -6982,7 +6982,7 @@ class ndarray(_ArrayOrScalarCommon, Generic[_ShapeT_co, _DTypeT_co]):
     ) -> ndarray[ShapeT, _dtype[bool_]]: ...
     @overload  # 0d +str
     def __le__[ShapeT: _Shape](
-        self: ndarray[ShapeT, _dtype[str_] | dtypes.StringDType],
+        self: ndarray[ShapeT, _dtype[str_] | _dtype[vstr]],
         other: str,
         /,
     ) -> ndarray[ShapeT, _dtype[bool_]]: ...
@@ -7030,7 +7030,7 @@ class ndarray(_ArrayOrScalarCommon, Generic[_ShapeT_co, _DTypeT_co]):
     ) -> ndarray[ShapeT, _dtype[bool_]]: ...
     @overload  # 0d +str
     def __gt__[ShapeT: _Shape](
-        self: ndarray[ShapeT, _dtype[str_] | dtypes.StringDType],
+        self: ndarray[ShapeT, _dtype[str_] | _dtype[vstr]],
         other: str,
         /,
     ) -> ndarray[ShapeT, _dtype[bool_]]: ...
@@ -7078,7 +7078,7 @@ class ndarray(_ArrayOrScalarCommon, Generic[_ShapeT_co, _DTypeT_co]):
     ) -> ndarray[ShapeT, _dtype[bool_]]: ...
     @overload  # 0d +str
     def __ge__[ShapeT: _Shape](
-        self: ndarray[ShapeT, _dtype[str_] | dtypes.StringDType],
+        self: ndarray[ShapeT, _dtype[str_] | _dtype[vstr]],
         other: str,
         /,
     ) -> ndarray[ShapeT, _dtype[bool_]]: ...
@@ -7417,11 +7417,11 @@ class ndarray(_ArrayOrScalarCommon, Generic[_ShapeT_co, _DTypeT_co]):
         /,
     ) -> ndarray[ShapeT, DTypeT]: ...
     @overload  # ?d ~str, ?d ~StringDType
-    def __add__(
+    def __add__[VStrDTypeT: _dtype[vstr]](
         self: NDArray[str_],
-        other: ndarray[Any, dtypes.StringDType],
+        other: ndarray[Any, VStrDTypeT],
         /,
-    ) -> ndarray[_AnyShape, dtypes.StringDType]: ...
+    ) -> ndarray[_AnyShape, VStrDTypeT]: ...
     @overload  # ?d T, ?d T
     def __add__[DTypeT: _dtype](
         self: ndarray[Any, DTypeT],
@@ -7527,11 +7527,11 @@ class ndarray(_ArrayOrScalarCommon, Generic[_ShapeT_co, _DTypeT_co]):
     @overload  # ?d ~str, ?d +str
     def __add__(self: NDArray[str_], other: _ArrayLikeStr_co, /) -> NDArray[str_]: ...
     @overload  # ?d ~StringDType, ?d +str
-    def __add__(
-        self: ndarray[Any, dtypes.StringDType],
+    def __add__[VStrDTypeT: _dtype[vstr]](
+        self: ndarray[Any, VStrDTypeT],
         other: _ArrayLikeStr_co | _ArrayLikeString_co,
         /,
-    ) -> ndarray[_AnyShape, dtypes.StringDType]: ...
+    ) -> ndarray[_AnyShape, VStrDTypeT]: ...
     @overload  # ?d ~object, ?d
     def __add__(self: NDArray[object_], other: Any, /) -> NDArray[object_]: ...
     @overload  # ?d, ?d +object
@@ -7695,19 +7695,19 @@ class ndarray(_ArrayOrScalarCommon, Generic[_ShapeT_co, _DTypeT_co]):
     @overload  # ?d ~bytes, ?d +bytes
     def __radd__(self: NDArray[bytes_], other: _ArrayLikeBytes_co, /) -> NDArray[bytes_]: ...
     @overload  # ?d ~str, ?d ~StringDType
-    def __radd__(
+    def __radd__[VStrDTypeT: _dtype[vstr]](
         self: NDArray[str_],
-        other: ndarray[Any, dtypes.StringDType],
+        other: ndarray[Any, VStrDTypeT],
         /,
-    ) -> ndarray[_AnyShape, dtypes.StringDType]: ...
+    ) -> ndarray[_AnyShape, VStrDTypeT]: ...
     @overload  # ?d ~str, ?d +str
     def __radd__(self: NDArray[str_], other: _ArrayLikeStr_co, /) -> NDArray[str_]: ...
     @overload  # ?d ~StringDType, ?d +str
-    def __radd__(
-        self: ndarray[Any, dtypes.StringDType],
+    def __radd__[VStrDTypeT: _dtype[vstr]](
+        self: ndarray[Any, VStrDTypeT],
         other: _ArrayLikeStr_co | _ArrayLikeString_co,
         /,
-    ) -> ndarray[_AnyShape, dtypes.StringDType]: ...
+    ) -> ndarray[_AnyShape, VStrDTypeT]: ...
     @overload  # ?d ~object, ?d
     def __radd__(self: NDArray[object_], other: Any, /) -> NDArray[object_]: ...
     @overload  # ?d, ?d +object
@@ -8107,11 +8107,11 @@ class ndarray(_ArrayOrScalarCommon, Generic[_ShapeT_co, _DTypeT_co]):
     @overload  # Nd +c128, ?d c128
     def __mul__(self: NDArray[_to_complex64], other: _ArrayJustND[complex128], /) -> NDArray[complex128]: ...
     @overload  # Nd ~int, ?d ~StringDType
-    def __mul__(
+    def __mul__[VStrDTypeT: _dtype[vstr]](
         self: NDArray[integer],
-        other: ndarray[_JustND, dtypes.StringDType],
+        other: ndarray[_JustND, VStrDTypeT],
         /,
-    ) -> ndarray[_AnyShape, dtypes.StringDType]: ...
+    ) -> ndarray[_AnyShape, VStrDTypeT]: ...
     @overload  # Nd bool, ?d T
     def __mul__[ScalarT: number](self: NDArray[bool_], other: _ArrayJustND[ScalarT], /) -> NDArray[ScalarT]: ...
     @overload  # Nd T, ?d bool
@@ -8121,11 +8121,11 @@ class ndarray(_ArrayOrScalarCommon, Generic[_ShapeT_co, _DTypeT_co]):
     @overload  # Nd +floating, ?d ~m8
     def __mul__(self: NDArray[floating | integer | bool_], other: _ArrayJustND[timedelta64], /) -> NDArray[timedelta64]: ...
     @overload  # Nd ~StringDType, ?d int
-    def __mul__(
-        self: ndarray[Any, dtypes.StringDType],
+    def __mul__[VStrDTypeT: _dtype[vstr]](
+        self: ndarray[Any, VStrDTypeT],
         other: _ArrayJustND[integer],
         /,
-    ) -> ndarray[_AnyShape, dtypes.StringDType]: ...
+    ) -> ndarray[_AnyShape, VStrDTypeT]: ...
     @overload  # Nd T, ?d T
     def __mul__[DTypeT: _dtype](self: ndarray[Any, DTypeT], other: ndarray[_JustND, DTypeT], /) -> ndarray[_AnyShape, DTypeT]: ...
     @overload  # Nd u64, Nd +u64
@@ -8177,11 +8177,11 @@ class ndarray(_ArrayOrScalarCommon, Generic[_ShapeT_co, _DTypeT_co]):
         /,
     ) -> ndarray[ShapeT, _dtype[complex128]]: ...
     @overload  # Nd ~int, Nd ~StringDType
-    def __mul__[ShapeT: _Shape](
+    def __mul__[ShapeT: _Shape, VStrDTypeT: _dtype[vstr]](
         self: ndarray[ShapeT, _dtype[integer]],
-        other: ndarray[ShapeT, dtypes.StringDType],
+        other: ndarray[ShapeT, VStrDTypeT],
         /,
-    ) -> ndarray[ShapeT, dtypes.StringDType]: ...
+    ) -> ndarray[ShapeT, VStrDTypeT]: ...
     @overload  # Nd T, Nd T
     def __mul__[ShapeT: _Shape, DTypeT: _dtype](
         self: ndarray[ShapeT, DTypeT],
@@ -8189,11 +8189,11 @@ class ndarray(_ArrayOrScalarCommon, Generic[_ShapeT_co, _DTypeT_co]):
         /,
     ) -> ndarray[ShapeT, DTypeT]: ...
     @overload  # ?d ~int, ?d ~StringDType
-    def __mul__(
+    def __mul__[VStrDTypeT: _dtype[vstr]](
         self: NDArray[integer],
-        other: ndarray[Any, dtypes.StringDType],
+        other: ndarray[Any, VStrDTypeT],
         /,
-    ) -> ndarray[_AnyShape, dtypes.StringDType]: ...
+    ) -> ndarray[_AnyShape, VStrDTypeT]: ...
     @overload  # ?d T, ?d T
     def __mul__[DTypeT: _dtype](
         self: ndarray[Any, DTypeT],
@@ -8261,11 +8261,11 @@ class ndarray(_ArrayOrScalarCommon, Generic[_ShapeT_co, _DTypeT_co]):
         /,
     ) -> ndarray[ShapeT, _dtype[timedelta64]]: ...
     @overload  # Nd ~StringDType, 0d|Nd int
-    def __mul__[ShapeT: _Shape](
-        self: ndarray[ShapeT, dtypes.StringDType],
+    def __mul__[ShapeT: _Shape, VStrDTypeT: _dtype[vstr]](
+        self: ndarray[ShapeT, VStrDTypeT],
         other: int | integer | ndarray[ShapeT, _dtype[integer]],
         /,
-    ) -> ndarray[ShapeT, dtypes.StringDType]: ...
+    ) -> ndarray[ShapeT, VStrDTypeT]: ...
     @overload  # other.__array_ufunc__(np.multiply, "__call__", self, other)
     def __mul__[R](self, other: _CanArrayUFuncRMul[Self, R], /) -> R: ...
     @overload  # ?d ~bool, ?d +bool
@@ -8297,7 +8297,7 @@ class ndarray(_ArrayOrScalarCommon, Generic[_ShapeT_co, _DTypeT_co]):
     @overload  # ?d +floating, ?d ~m8
     def __mul__(self: _ArrayFloat_co, other: _ArrayLike[timedelta64], /) -> NDArray[timedelta64]: ...
     @overload  # ?d ~StringDType, ?d +int
-    def __mul__(self: ndarray[Any, dtypes.StringDType], other: _ArrayLikeInt, /) -> ndarray[_AnyShape, dtypes.StringDType]: ...
+    def __mul__[VStrDTypeT: _dtype[vstr]](self: ndarray[Any, VStrDTypeT], other: _ArrayLikeInt, /) -> ndarray[_AnyShape, VStrDTypeT]: ...
     @overload  # ?d ~object, ?d
     def __mul__(self: NDArray[object_], other: Any, /) -> NDArray[object_]: ...
     @overload  # ?d, ?d +object
@@ -8361,11 +8361,11 @@ class ndarray(_ArrayOrScalarCommon, Generic[_ShapeT_co, _DTypeT_co]):
         /,
     ) -> ndarray[ShapeT, _dtype[complex128]]: ...
     @overload  # Nd ~int, Nd ~StringDType
-    def __rmul__[ShapeT: _Shape](
+    def __rmul__[ShapeT: _Shape, VStrDTypeT: _dtype[vstr]](
         self: ndarray[ShapeT, _dtype[integer]],
-        other: ndarray[ShapeT, dtypes.StringDType],
+        other: ndarray[ShapeT, VStrDTypeT],
         /,
-    ) -> ndarray[ShapeT, dtypes.StringDType]: ...
+    ) -> ndarray[ShapeT, VStrDTypeT]: ...
     @overload  # Nd T, Nd T
     def __rmul__[ShapeT: _Shape, DTypeT: _dtype](  # type: ignore[misc]
         self: ndarray[ShapeT, DTypeT],
@@ -8433,11 +8433,11 @@ class ndarray(_ArrayOrScalarCommon, Generic[_ShapeT_co, _DTypeT_co]):
         /,
     ) -> ndarray[ShapeT, _dtype[timedelta64]]: ...
     @overload  # Nd ~StringDType, 0d|Nd int
-    def __rmul__[ShapeT: _Shape](
-        self: ndarray[ShapeT, dtypes.StringDType],
+    def __rmul__[ShapeT: _Shape, VStrDTypeT: _dtype[vstr]](
+        self: ndarray[ShapeT, VStrDTypeT],
         other: int | integer | ndarray[ShapeT, _dtype[integer]],
         /,
-    ) -> ndarray[ShapeT, dtypes.StringDType]: ...
+    ) -> ndarray[ShapeT, VStrDTypeT]: ...
     @overload  # ?d ~bool, ?d +bool
     def __rmul__(self: NDArray[bool_], other: _ArrayLikeBool_co, /) -> NDArray[bool_]: ...
     @overload  # ?d ~bool, ?d T
@@ -8467,13 +8467,13 @@ class ndarray(_ArrayOrScalarCommon, Generic[_ShapeT_co, _DTypeT_co]):
     @overload  # ?d +floating, ?d ~m8
     def __rmul__(self: _ArrayFloat_co, other: _ArrayLike[timedelta64], /) -> NDArray[timedelta64]: ...
     @overload  # ?d ~StringDType, ?d +int
-    def __rmul__(self: ndarray[Any, dtypes.StringDType], other: _ArrayLikeInt, /) -> ndarray[_AnyShape, dtypes.StringDType]: ...
+    def __rmul__[VStrDTypeT: _dtype[vstr]](self: ndarray[Any, VStrDTypeT], other: _ArrayLikeInt, /) -> ndarray[_AnyShape, VStrDTypeT]: ...
     @overload  # ?d ~int, ?d ~StringDType
-    def __rmul__(
+    def __rmul__[VStrDTypeT: _dtype[vstr]](
         self: NDArray[integer],
-        other: ndarray[Any, dtypes.StringDType],
+        other: ndarray[Any, VStrDTypeT],
         /,
-    ) -> ndarray[_AnyShape, dtypes.StringDType]: ...
+    ) -> ndarray[_AnyShape, VStrDTypeT]: ...
     @overload  # ?d ~object, ?d
     def __rmul__(self: NDArray[object_], other: Any, /) -> NDArray[object_]: ...
     @overload  # ?d, ?d +object

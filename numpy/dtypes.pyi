@@ -62,6 +62,7 @@ __all__ = [
 
 _ItemSizeT_co = TypeVar("_ItemSizeT_co", bound=int, default=int, covariant=True)
 _NaObjectT_co = TypeVar("_NaObjectT_co", default=Never, covariant=True)
+_VStrT_co = TypeVar("_VStrT_co", bound=np.generic, default=np.vstr, covariant=True)
 
 # Helper base classes (typing-only)
 
@@ -639,8 +640,8 @@ class StringDType(  # type: ignore[misc]
     _TypeCodes[L["T"], L["T"], L[2056]],
     _NativeOrder,
     _NBit[L[8], L[16]],
-    np.dtype[np.vstr],  # pyrefly: ignore[invalid-inheritance]
-    Generic[_NaObjectT_co],
+    np.dtype[_VStrT_co],  # pyrefly: ignore[invalid-inheritance]
+    Generic[_NaObjectT_co, _VStrT_co],
 ):
     @property
     def na_object(self) -> _NaObjectT_co: ...
@@ -654,10 +655,13 @@ class StringDType(  # type: ignore[misc]
     def _has_string_na(self) -> bool: ...
 
     #
+    # indexing an array with a non-string `na_object` returns either a `vstr` or that object
     @overload
-    def __new__(cls, /, *, coerce: bool = True) -> Self: ...
+    def __new__(cls, /, *, coerce: bool = True) -> StringDType[Never, np.vstr]: ...
     @overload
-    def __new__(cls, /, *, na_object: _NaObjectT_co, coerce: bool = True) -> Self: ...
+    def __new__[NaT: str](cls, /, *, na_object: NaT, coerce: bool = True) -> StringDType[NaT, np.vstr]: ...
+    @overload
+    def __new__[NaT](cls, /, *, na_object: NaT, coerce: bool = True) -> StringDType[NaT, Any]: ...
 
     #
     def __getitem__(self, key: Never, /) -> NoReturn: ...  # type: ignore[override]  # pyright: ignore[reportIncompatibleMethodOverride]

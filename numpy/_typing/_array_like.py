@@ -73,7 +73,7 @@ type _ArrayLikeObject_co = _ArrayLike[np.object_]
 type _ArrayLikeVoid_co = _ArrayLike[np.void]
 type _ArrayLikeBytes_co = _DualArrayLike[np.dtype[np.bytes_], bytes]
 type _ArrayLikeStr_co = _DualArrayLike[np.dtype[np.str_], str]
-type _ArrayLikeString_co = _DualArrayLike[StringDType, str]
+type _ArrayLikeString_co = _DualArrayLike[np.dtype[np.vstr], str]
 type _ArrayLikeAnyString_co = _DualArrayLike[
     np.dtype[np.character] | StringDType,
     bytes | str,

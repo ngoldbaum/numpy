@@ -2,7 +2,7 @@ import ctypes as ct
 import datetime as dt
 from decimal import Decimal
 from fractions import Fraction
-from typing import Any, Literal, LiteralString, assert_type
+from typing import Any, Literal, LiteralString, Never, assert_type
 
 import numpy as np
 from numpy.dtypes import StringDType
@@ -140,6 +140,10 @@ assert_type(np.dtype("|T"), StringDType)
 assert_type(np.dtype("vstr"), StringDType)
 assert_type(np.dtype(np.vstr), np.dtype[np.vstr])
 assert_type(dt_string.type, type[np.vstr])
+assert_type(StringDType(), StringDType[Never, np.vstr])
+assert_type(StringDType(na_object="NA"), StringDType[str, np.vstr])
+assert_type(StringDType(na_object=None), StringDType[None, Any])
+assert_type(np.array(["a", None], dtype=StringDType(na_object=None))[0], Any)
 
 # Methods and attributes
 assert_type(dtype_U.base, np.dtype)

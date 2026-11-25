@@ -5,6 +5,7 @@ import numpy.typing as npt
 from numpy._typing import _AnyShape
 
 type AR_T_alias = np.ndarray[_AnyShape, np.dtypes.StringDType]
+type AR_T_na_alias = np.ndarray[_AnyShape, np.dtypes.StringDType[str]]
 type AR_TU_alias = AR_T_alias | npt.NDArray[np.str_]
 
 type _Array0D[ScalarT: np.generic] = np.ndarray[tuple[()], np.dtype[ScalarT]]
@@ -16,12 +17,23 @@ type _tuple3[T] = tuple[T, T, T]
 AR_U: npt.NDArray[np.str_]
 AR_S: npt.NDArray[np.bytes_]
 AR_T: AR_T_alias
+AR_T_na: AR_T_na_alias
 
 _U_2d: _Array2D[np.str_]
 _S_2d: _Array2D[np.bytes_]
 _T_2d: np.ndarray[tuple[int, int], np.dtypes.StringDType]
 
 ###
+
+assert_type(np.vstr("x").item(), str)
+assert_type(AR_T.item(), str)
+
+assert_type(np.strings.upper(AR_T_na), AR_T_na_alias)
+assert_type(np.strings.multiply(AR_T_na, 2), AR_T_na_alias)
+assert_type(np.strings.replace(AR_T_na, "_", "-"), AR_T_na_alias)
+assert_type(np.strings.partition(AR_T_na, "_"), _tuple3[AR_T_na_alias])
+assert_type(AR_T_na + "x", AR_T_na_alias)
+assert_type(AR_T_na * 2, AR_T_na_alias)
 
 assert_type(np.strings.equal(AR_U, AR_U), npt.NDArray[np.bool])
 assert_type(np.strings.equal(AR_S, AR_S), npt.NDArray[np.bool])
